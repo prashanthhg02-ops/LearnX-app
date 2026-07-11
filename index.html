@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnX - AI-Powered Learning Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 20px;
+            background: none;
+            border: none;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            background: white;
+            border-bottom-color: #4facfe;
+            color: #4facfe;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+            min-height: 500px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .subject-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .subject-checkbox:hover {
+            background: #e3f2fd;
+            border-color: #4facfe;
+        }
+
+        .subject-checkbox input:checked + span {
+            color: #4facfe;
+            font-weight: 600;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .week-card {
+            margin-bottom: 20px;
+            border-left: 5px solid #4facfe;
+        }
+
+        .week-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .week-content {
+            padding: 20px;
+            display: none;
+        }
+
+        .week-content.active {
+            display: block;
+        }
+
+        .topic-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .topic-item:hover {
+            background: #e3f2fd;
+        }
+
+        .topic-checkbox {
+            margin-right: 15px;
+            transform: scale(1.5);
+        }
+
+        .progress-container {
+            margin: 30px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e1e5e9;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .risk-alert {
+            margin: 30px 0;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.2em;
+        }
+
+        .risk-high { background: #ffebee; color: #c62828; border: 2px solid #f44336; }
+        .risk-medium { background: #fff3e0; color: #ef6c00; border: 2px solid #ff9800; }
+        .risk-low { background: #e8f5e8; color: #2e7d32; border: 2px solid #4caf50; }
+
+        .mentor-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 20px 30px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            z-index: 1000;
+            max-width: 350px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success { background: #4caf50; }
+        .toast.error { background: #f44336; }
+        .toast.info { background: #2196f3; }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4facfe;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 LearnX</h1>
+            <p>AI-Powered Personalized Learning & Mentorship Platform</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="profile">👤 Profile</button>
+            <button class="tab-btn" data-tab="path">📚 Learning Path</button>
+            <button class="tab-btn" data-tab="mentors">👨‍🏫 Mentors</button>
+            <button class="tab-btn" data-tab="progress">📊 Progress</button>
+        </div>
+        
+        <!-- Profile Tab -->
+        <div id="profile" class="tab-content active">
+            <form id="profileForm">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Year of Study</label>
+                    <select id="year" required>
+                        <option value="">Select Year</option>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Learning Goal</label>
+                    <textarea id="goal" placeholder="e.g., Crack FAANG interviews, Build ML projects, Learn full-stack development" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Weak Subjects (select all that apply)</label>
+                    <div class="subjects-grid">
+                        <label class="subject-checkbox">
+                            <input type="checkbox" value="DSA"> <span>DSA</span>
+                        </label>
+                        <label class="subject-checkbox">
+                            <input type="checkbox" value="Operating Systems"> <span>Operating Systems</span>
+                        </label>
+                        <label class="subject-checkbox">
+                            <input type="checkbox" value="DBMS"> <span>DBMS</span>
+                        </label>
+                        <label class="subject-checkbox">
+                            <input type="checkbox" value="Computer Networks"> <span>Computer Networks</span>
+                        </label>
+                        <label class="subject-checkbox">
+                            <input type="checkbox" value="Machine Learning"> <span>Machine Learning</span>
+                        </label>
+                        <label class="subject-checkbox">
+                            <input type="checkbox" value="Web Development"> <span>Web Development</span>
+                        </label>
+                        <label class="subject-checkbox">
+                            <input type="checkbox" value="Cloud Computing"> <span>Cloud Computing</span>
+                        </label>
+                        <label class="subject-checkbox">
+                            <input type="checkbox" value="Aptitude"> <span>Aptitude</span>
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="btn" id="saveProfileBtn">
+                    💾 Save Profile & Generate Learning Path
+                </button>
+            </form>
+            <div id="profileStatus"></div>
+        </div>
+        
+        <!-- Learning Path Tab -->
+        <div id="path" class="tab-content">
+            <button class="btn" id="generatePathBtn" style="margin-bottom: 30px;">🔄 Regenerate Path</button>
+            <div id="pathContent" style="display: none;">
+                <div class="card-grid" id="weeksContainer"></div>
+            </div>
+            <div id="pathLoading">Generating personalized learning path...</div>
+        </div>
+        
+        <!-- Mentors Tab -->
+        <div id="mentors" class="tab-content">
+            <div id="mentorsContent" style="display: none;">
+                <div class="card-grid" id="mentorsContainer"></div>
+            </div>
+            <div id="mentorsLoading">Finding best mentors for you...</div>
+        </div>
+        
+        <!-- Progress Tab -->
+        <div id="progress" class="tab-content">
+            <div class="stats-grid" id="statsGrid">
+                <!-- Stats populated by JS -->
+            </div>
+            <div class="progress-container">
+                <label>Overall Progress</label>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="overallProgress" style="width: 0%"></div>
+                </div>
+                <div id="progressText" style="text-align: center; margin-top: 10px; font-weight: 600;"></div>
+            </div>
+            <div id="riskAlert" class="risk-alert" style="display: none;"></div>
+            <div id="completedTopics"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        class LearnXApp {
+            constructor() {
+                this.studentId = null;
+                this.learningPath = null;
+                this.API_BASE = 'http://localhost:8000/api';
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.loadStudent();
+            }
+
+            bindEvents() {
+                // Tab switching
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.switchTab(e.target.dataset.tab);
+                    });
+                });
+
+                // Profile form
+                document.getElementById('profileForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveProfile();
+                });
+
+                // Generate path
+                document.getElementById('generatePathBtn').addEventListener('click', () => {
+                    this.generatePath();
+                });
+            }
+
+            switchTab(tabName) {
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+                document.getElementById(tabName).classList.add('active');
+                
+                if (tabName === 'path' && this.studentId) this.loadPath();
+                if (tabName === 'mentors' && this.studentId) this.loadMentors();
+                if (tabName === 'progress' && this.studentId) this.loadProgress();
+            }
+
+            async apiCall(endpoint, options = {}) {
+                try {
+                    const response = await fetch(`${this.API_BASE}${endpoint}`, {
+                        ...options,
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...options.headers
+                        }
+                    });
+                    if (!response.ok) throw new Error(await response.text());
+                    return await response.json();
+                } catch (error) {
+                    console.error(error);
+                    this.showToast(`API Error: ${error.message}`, 'error');
+                    throw error;
+                }
+            }
+
+            async saveProfile() {
+                const formData = {
+                    name: document.getElementById('name').value,
+                    email: document.getElementById('email').value,
+                    year: parseInt(document.getElementById('year').value),
+                    goal: document.getElementById('goal').value,
+                    weak_subjects: Array.from(document.querySelectorAll('.subjects-grid input:checked')).map(cb => cb.value)
+                };
+
+                if (formData.weak_subjects.length === 0) {
+                    this.showToast('Please select at least one weak subject', 'error');
+                    return;
+                }
+
+                const btn = document.getElementById('saveProfileBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<span class="loading"></span>Saving...';
+
+                try {
+                    const student = await this.apiCall('/students', {
+                        method: 'POST',
+                        body: JSON.stringify(formData)
+                    });
+                    this.studentId = student.id;
+                    localStorage.setItem('learnx_student_id', this.studentId);
+                    this.showToast('✅ Profile saved! Learning path will be generated automatically.', 'success');
+                    this.switchTab('path');
+                    await this.generatePath();
+                } catch (error) {
+                    this.showToast('Failed to save profile. Is backend running?', 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '💾 Save Profile & Generate Learning Path';
+                }
+            }
+
+            async generatePath() {
+                const loadingEl = document.getElementById('pathLoading');
+                const contentEl = document.getElementById('pathContent');
+                
+                loadingEl.style.display = 'block';
+                contentEl.style.display = 'none';
+
+                try {
+                    await this.apiCall(`/learning-path/generate?student_id=${this.studentId}`);
+                    await this.loadPath();
+                    this.showToast('🎯 Personalized learning path generated!', 'success');
+                } catch (error) {
+                    this.showToast('Failed to generate path. Try again?', 'error');
+                } finally {
+                    loadingEl.style.display = 'none';
+                }
+            }
+
+            async loadPath() {
+                try {
+                    this.learningPath = await this.apiCall(`/learning-path/${this.studentId}`);
+                    const container = document.getElementById('weeksContainer');
+                    container.innerHTML = '';
+
+                    Object.entries(this.learningPath.week_plan).forEach(([week, topics]) => {
+                        const weekCard = document.createElement('div');
+                        weekCard.className = 'card week-card';
+                        weekCard.innerHTML = `
+                            <div class="week-header" onclick="app.toggleWeek(this)">
+                                📅 Week ${week.replace('week', '')} 
+                                <span>▼</span>
+                            </div>
+                            <div class="week-content">
+                                ${topics.map(topic => `
+                                    <div class="topic-item">
+                                        <input type="checkbox" class="topic-checkbox" data-topic="${topic}" 
+                                               onchange="app.updateProgress('${topic}', this.checked)">
+                                        <span>${topic}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                        container.appendChild(weekCard);
+                    });
+
+                    // Load progress states
+                    const progress = await this.apiCall(`/progress/${this.studentId}`);
+                    progress.forEach(item => {
+                        const checkbox = document.querySelector(`[data-topic="${item.topic_name}"]`);
+                        if (checkbox) checkbox.checked = item.is_completed;
+                    });
+
+                    document.getElementById('pathContent').style.display = 'block';
+                } catch (error) {
+                    document.getElementById('pathContent').innerHTML = '<p style="text-align:center;color:#666;">Load path after saving profile</p>';
+                }
+            }
+
+            toggleWeek(header) {
+                const content = header.nextElementSibling;
+                content.classList.toggle('active');
+                header.querySelector('span').textContent = content.classList.contains('active') ? '▲' : '▼';
+            }
+
+            async updateProgress(topic, completed) {
+                await this.apiCall('/progress/update', {
+                    method: 'POST',
+                    body: JSON.stringify({student_id: this.studentId, topic_name: topic, is_completed: completed})
+                });
+                this.showToast(completed ? '✅ Marked complete!' : '↩️ Marked incomplete', 'info');
+                if (this.currentTab === 'progress') this.loadProgress();
+            }
+
+            async loadMentors() {
+                const loadingEl = document.getElementById('mentorsLoading');
+                const contentEl = document.getElementById('mentorsContent');
+                
+                loadingEl.style.display = 'block';
+                contentEl.style.display = 'none';
+
+                try {
+                    const mentors = await this.apiCall(`/mentors/${this.studentId}`);
+                    const container = document.getElementById('mentorsContainer');
+                    container.innerHTML = mentors.map(mentor => `
+                        <div class="card">
+                            <h3>${mentor.name}</h3>
+                            <div class="mentor-tags">
+                                ${mentor.expertise.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                            </div>
+                            <p><strong>Availability:</strong> ${mentor.availability}</p>
+                            <p><strong>Rating:</strong> ⭐ ${mentor.rating}</p>
+                            <p><strong>Email:</strong> ${mentor.email}</p>
+                            <button class="btn" onclick="window.open('mailto:${mentor.email}?subject=LearnX Mentor Request')">📧 Request Session</button>
+                        </div>
+                    `).join('');
+
+                    contentEl.style.display = 'block';
+                } catch (error) {
+                    document.getElementById('mentorsContainer').innerHTML = '<p style="text-align:center;color:#666;">Load mentors after saving profile</p>';
+                } finally {
+                    loadingEl.style.display = 'none';
+                }
+            }
+
+            async loadProgress() {
+                try {
+                    const path = await this.apiCall(`/learning-path/${this.studentId}`);
+                    const progressData = await this.apiCall(`/progress/${this.studentId}`);
+                    const riskAlert = await this.apiCall(`/risk-alert/${this.studentId}`);
+
+                    // Overall progress
+                    const total = progressData.length;
+                    const completed = progressData.filter(p => p.is_completed).length;
+                    const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+                    
+                    document.getElementById('overallProgress').style.width = `${percentage}%`;
+                    document.getElementById('progressText').textContent = `${percentage}% Complete (${completed}/${total} topics)`;
+
+                    // Risk alert
+                    const alertEl = document.getElementById('riskAlert');
+                    alertEl.className = `risk-alert risk-${riskAlert.risk_level.toLowerCase()}`;
+                    alertEl.innerHTML = `
+                        <strong>${riskAlert.risk_level} RISK</strong><br>
+                        ${riskAlert.message}<br><br>
+                        <em>💡 ${riskAlert.recommended_action}</em>
+                    `;
+                    alertEl.style.display = 'block';
+
+                    // Stats
+                    const statsHtml = `
+                        <div class="stat-card">
+                            <div style="font-size: 2.5em;">${completed}</div>
+                            <div>Completed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div style="font-size: 2.5em;">${total - completed}</div>
+                            <div>Pending</div>
+                        </div>
+                        <div class="stat-card">
+                            <div style="font-size: 2.5em;">${percentage}%</div>
+                            <div>Progress</div>
+                        </div>
+                    `;
+                    document.getElementById('statsGrid').innerHTML = statsHtml;
+
+                } catch (error) {
+                    document.getElementById('progress').innerHTML = '<p style="text-align:center;color:#666;">Load progress after saving profile</p>';
+                }
+            }
+
+            loadStudent() {
+                this.studentId = localStorage.getItem('learnx_student_id');
+                if (this.studentId) {
+                    document.getElementById('generatePathBtn').style.display = 'inline-block';
+                }
+            }
+
+            showToast(message, type = 'info') {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.className = `toast ${type} show`;
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 4000);
+            }
+        }
+
+        // Global app instance
+        const app = new LearnXApp();
+    </script>
+</body>
+</html>
+
